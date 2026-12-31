@@ -9,7 +9,7 @@ are functional simulator results, not throughput or hardware-capacity measuremen
 | Final acceptance before save | **12 / 12 PASS** (8 permitted flows reach, 4 denied flows blocked) |
 | Final acceptance after closing and reopening the saved file | **12 / 12 PASS** |
 | Database same-VLAN test on a clean reopen, before any manual action | **4 / 4 replies**, ARP resolves to DB-02's real MAC |
-| Failure drills (F01/F02 40-packet, F03–F05 50-packet streams) | Every **final-design** drill recovered all permitted flows. Two earlier-design drills (F03 v1, F05 v2) failed; those failures drove Changes 2 and 3 |
+| Failure drills (F01/F02 40-packet, F03–F05 50-packet streams) | Both core-power drills on the **final design** (F05 v3, F03 v3) recovered all permitted flows. F01, F02 and F04 also recovered, but ran before Change 2 and were not repeated on the final design. Two earlier-design drills (F03 v1, F05 v2) failed; those failures drove Changes 2 and 3 |
 | Running configs exported | 10 / 10 network devices ([final-running-configs/](final-running-configs/)) |
 | Known failing tests | D08, D19 (TCP return through the ASA); simulator model limitation, see below |
 
@@ -86,10 +86,10 @@ separately and **not** counted as delivered. Fault scripts: `../../automation/dr
 | Drill | Fault | Design | Delivered during fault | Lost per stream | After restore | Verdict |
 | --- | --- | --- | --- | --- | --- | --- |
 | S0 | none (baseline) | pre-fix | 150/150 on 5 completed streams; **S5, S7, S9 failed** (0 replies) | — | — | Found 3 bugs; fixed (§5) |
-| F01 | CORE-1 Gi0/1 (one Po1 member) shut | final | **239/240** | 0–1 | 48/48 | PASS: Po1 stayed up on Gi0/2 |
-| F02 | ACC-1 Gi0/1 uplink shut | final | **200/200** | 0 | 40/40 | PASS: STP moved to Gi0/2 hitlessly |
+| F01 | CORE-1 Gi0/1 (one Po1 member) shut | pre-Change-2 | **239/240** | 0–1 | 48/48 | PASS: Po1 stayed up on Gi0/2 |
+| F02 | ACC-1 Gi0/1 uplink shut | pre-Change-2 | **200/200** | 0 | 40/40 | PASS: STP moved to Gi0/2 hitlessly |
 | F03 v1 | CORE-2 powered off | pre-Change-2 | 179/200; S3 (APP→DB) incomplete 8 ok / 15 timeouts | 5–6 | 37/40 | FAIL for DB: firewall db link hung off CORE-2 → **Change 2** |
-| F04 | EDGE-R1 Gi0/0/1 (ISP2, BGP best path in `raw/baseline/EDGE-R1.txt`) shut | final | **130/150** | 10 per Internet stream | 24/24 | PASS: best path moved to ISP1 (AS 64501). The ISP2 session still showed up at capture time (BGP hold timer not yet expired), but its routes were no longer best |
+| F04 | EDGE-R1 Gi0/0/1 (ISP2, BGP best path in `raw/baseline/EDGE-R1.txt`) shut | pre-Change-2 | **130/150** | 10 per Internet stream | 24/24 | PASS: best path moved to ISP1 (AS 64501). The ISP2 session still showed up at capture time (BGP hold timer not yet expired), but its routes were no longer best |
 | F03 v2 | CORE-2 powered off | Change 2 | **227/250** | 5–6 internal, 0 Internet | — | PASS |
 | F05 v2 | CORE-1 powered off | Change 2 (static routes via HSRP VIP) | invalid: duplicate replies (63/50, 51/50); S3/S5 incomplete | — | — | FAIL: stale ARP for VIP-based routes → **Change 3** |
 | F05 v3 | CORE-1 powered off | Change 3 (OSPF next hops) | **215/250** | 7 on every stream | healthy (`raw/tests/show_healthy_after_F05_v3.txt`) | PASS: all 5 flows recovered |
@@ -97,6 +97,10 @@ separately and **not** counted as delivered. Fault scripts: `../../automation/dr
 
 Notes:
 
+- F01, F02 and F04 ran on the first firewall cabling, before Change 2. Their start times on the simulator
+  clock come before F03 v2's (`../../automation/logs/drill_*_start.log`), and the ACC-1 trunks in
+  `raw/drills/F02_shows_after.txt` do not carry VLAN 900 yet. An earlier version of this table called
+  them "final".
 - Loss is counted in packets, not seconds, because Packet Tracer simulated time and wall time are
   not interchangeable. F05 v3's 7-packet loss can't be split between ARP warm-up and gateway
   failover from this data.

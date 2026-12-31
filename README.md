@@ -158,6 +158,7 @@ The lab passed **12/12 before saving** and **12/12 again after the saved file wa
 | 4 | Core 1 powered off | 215 / 250 | Core 2 took over every gateway (7 packets lost per stream) |
 | 5 | Core 2 powered off | 222 / 250 | Core 1 took over; internet traffic lost nothing |
 
+Drills 4 and 5 ran on the final design. Drills 1 to 3 ran before the firewall's cables were moved and were not repeated afterwards.
 These are simulator results. They show behavior, not real-world speed.
 
 <p align="center">
