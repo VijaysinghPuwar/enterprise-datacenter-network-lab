@@ -5,8 +5,9 @@ The design practices redundancy, network segmentation, routing, perimeter NAT,
 public services and troubleshooting in one isolated simulator project.
 
 **Status: accepted with documented simulator limitations.** The 12-flow acceptance
-suite passes 12/12 before save and after reopening the saved file, and all
-final-design failure drills recovered. Full record: [evidence/RESULTS.md](evidence/RESULTS.md).
+suite passes 12/12 before save and after reopening the saved file, and both
+core-power drills on the final design recovered. The cable, uplink and provider drills
+recovered on the earlier firewall cabling. Full record: [evidence/RESULTS.md](evidence/RESULTS.md).
 Configuration source consistency is checked separately in
 [evidence/STATIC-AUDIT.md](evidence/STATIC-AUDIT.md). Source checks do not prove
 that configurations are installed or traffic tests pass.
